@@ -1,5 +1,12 @@
 # Zhen Fang — Technical Artist Portfolio
 
+**Code: [MIT License](LICENSE)**
+
+**Portfolio images / résumés / original written content: [All Rights Reserved](CONTENT_LICENSE.md)**
+
+See [licensing scope](LICENSING.md) for mixed code/content files and
+[third-party notices](THIRD_PARTY_NOTICES.md) for dependency licenses.
+
 A bilingual technical artist portfolio focused on real-time rendering, visual effects, simulation, engine development, and production tools.
 
 The site is built as a client-rendered React application with a custom WebGL wave background, GSAP-driven motion, project case studies, and Chinese/English content.
@@ -52,7 +59,7 @@ public/resume/       Public résumé downloads
 index.html           Site metadata and application entry document
 ```
 
-Uncompressed source artwork is intentionally kept outside version control. Only the optimized runtime assets in `public/` are required to build and deploy the site.
+Most uncompressed source artwork is kept outside version control; several reference images remain in the repository root. Only the runtime assets in `public/` are required to build and deploy the site. Portfolio artwork is excluded from the MIT License wherever it is stored.
 
 ## Deployment notes
 
@@ -86,13 +93,34 @@ Value: public, max-age=86400, s-maxage=31536000, stale-while-revalidate=604800
 
 Repeat the same header rule for `/resume/*` so both résumé files are served from Render's edge cache as well.
 
-## Content and usage
+## License and reuse
 
-The portfolio source is published for review. Project artwork, written content, and résumé files remain the property of Zhen Fang and are not licensed for reuse.
+The original software implementation is open source under the [MIT License](LICENSE).
+You may reuse and adapt the code, including for commercial projects, while
+retaining the required copyright and license notices.
+
+Portfolio images, résumé files, personal branding artwork, and original portfolio
+text are **All Rights Reserved**, including text embedded in source files and
+page metadata. They are not licensed for reuse under MIT. Replace this material
+with your own when adapting the site. See [CONTENT_LICENSE.md](CONTENT_LICENSE.md)
+and [LICENSING.md](LICENSING.md) for the full scope and permission contact.
+
+Third-party dependencies and assets retain their own terms. The `private: true`
+flag in `package.json` prevents accidental package publication; it does not
+prevent the source code from being open source.
 
 ---
 
 ## 中文说明
+
+**代码：[MIT License](LICENSE)。**
+
+**作品图片 / 简历 / 原创文字：[All Rights Reserved（保留所有权利）](CONTENT_LICENSE.md)。**
+
+代码可依 MIT 条款使用、修改、分发和商用，并保留版权及许可声明。作品集图片、
+简历、个人品牌图形和原创文案不在 MIT 授权范围内，包括嵌在源码及页面元数据中的文字。
+复用网站时，请替换为自己的内容、联系方式、社交链接与备案信息。
+具体边界见 [授权范围](LICENSING.md)；第三方依赖和素材遵循各自条款。
 
 这是方震的中英双语技术美术作品集，内容涵盖实时渲染、视觉特效、模拟、引擎开发与生产工具。
 

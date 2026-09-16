@@ -1,3 +1,5 @@
+// Implementation: MIT. Original portfolio copy and branding: All Rights Reserved.
+// See ../LICENSING.md and ../CONTENT_LICENSE.md.
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'

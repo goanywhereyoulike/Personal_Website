@@ -1,3 +1,5 @@
+// Implementation: MIT. Original portfolio prose: All Rights Reserved.
+// See ../LICENSING.md and ../CONTENT_LICENSE.md for the licensing boundary.
 export type Locale = 'en' | 'zh-CN'
 
 export type Project = {

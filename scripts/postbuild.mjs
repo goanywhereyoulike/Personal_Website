@@ -1,3 +1,5 @@
+// Build implementation: MIT. Original portfolio metadata: All Rights Reserved.
+// See ../LICENSING.md and ../CONTENT_LICENSE.md.
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 

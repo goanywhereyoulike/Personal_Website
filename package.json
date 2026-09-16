@@ -1,6 +1,7 @@
 {
   "name": "zhen-fang-portfolio",
   "private": true,
+  "license": "SEE LICENSE IN LICENSING.md",
   "version": "0.1.0",
   "type": "module",
   "packageManager": "pnpm@11.22.0",
