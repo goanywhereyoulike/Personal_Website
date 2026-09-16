@@ -252,7 +252,9 @@ main { position: relative; z-index: 1; }
 .section-heading h2, .projects-heading h2, .capabilities-heading h2 { margin: 30px 0 24px; padding: .05em .06em .18em 0; font-family: var(--display); font-size: clamp(48px, 4.6vw, 78px); font-weight: 410; line-height: 1.08; letter-spacing: -.048em; text-wrap: balance; }
 .experience { background: rgba(10,10,9,.78); border-top: 0; }
 .timeline { border-top: 1px solid var(--line); }
-.timeline-item { display: grid; grid-template-columns: 70px 1fr; gap: 24px; min-height: 258px; margin-inline: -22px; padding: 38px 22px 42px; border-bottom: 1px solid var(--line); border-radius: 12px; transition: border-color 300ms ease, background 350ms ease, transform 350ms cubic-bezier(.2,.8,.2,1); }
+/* Scroll transforms live on wrappers; hover transforms stay on their children. */
+.timeline-reveal { margin-inline: -22px; }
+.timeline-item { display: grid; grid-template-columns: 70px 1fr; gap: 24px; min-height: 258px; padding: 38px 22px 42px; border-bottom: 1px solid var(--line); border-radius: 12px; transition: border-color 300ms ease, background 350ms ease, transform 350ms cubic-bezier(.2,.8,.2,1); }
 .timeline-index { color: var(--text-tertiary); font-family: var(--display); font-size: 16px; transition: color 250ms ease; }
 .timeline-meta { display: flex; justify-content: space-between; margin-bottom: 40px; color: var(--text-secondary); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; }
 .timeline-content h3 { margin: 0; font-size: clamp(24px, 2vw, 34px); font-weight: 420; line-height: 1.18; letter-spacing: -.035em; }
@@ -270,6 +272,7 @@ main { position: relative; z-index: 1; }
 .project-image-wrap { position: relative; height: clamp(520px, 58vw, 900px); overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); box-shadow: 0 32px 80px -54px rgba(0,0,0,.92); transform: perspective(1500px) rotateX(var(--rotate-x)) rotateY(var(--rotate-y)); transition: transform 500ms cubic-bezier(.2,.8,.2,1), border-color 450ms ease, box-shadow 450ms ease; }
 .project-card:hover .project-image-wrap { border-color: var(--line-strong); box-shadow: 0 34px 90px -48px rgba(208,166,92,.16); }
 .project-image-wrap::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 55%, rgba(4,5,4,.22)); pointer-events: none; }
+.project-image-reveal { width: 100%; height: 100%; }
 .project-image-wrap img { height: 100%; object-fit: cover; filter: saturate(.72) contrast(1.04) brightness(.84); transition: transform 1s cubic-bezier(.2,.8,.2,1), filter 600ms ease; }
 .project-card:hover .project-image-wrap img { transform: scale(1.025); filter: saturate(.92) contrast(1.02) brightness(.94); }
 .project-follow { position: absolute; z-index: 4; left: var(--pointer-x); top: var(--pointer-y); min-width: 70px; height: 34px; padding: 0 13px; display: flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid var(--line-strong); border-radius: 999px; color: var(--text-primary); background: rgba(9,9,8,.76); box-shadow: 0 12px 30px rgba(0,0,0,.28); backdrop-filter: blur(12px); font-size: 11px; letter-spacing: .04em; transform: translate(-50%, -50%) scale(.88); opacity: 0; transition: opacity 180ms ease, transform 260ms cubic-bezier(.2,.8,.2,1), background 220ms ease; pointer-events: none; }

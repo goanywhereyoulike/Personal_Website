@@ -303,7 +303,7 @@ export default function App() {
           return
         }
 
-        if (element.classList.contains('timeline-item')) {
+        if (element.classList.contains('timeline-reveal')) {
           const indexLabel = element.querySelector('.timeline-index')
           const contentBlock = element.querySelector('.timeline-content')
           gsap.set(element, {
@@ -342,7 +342,8 @@ export default function App() {
 
         if (element.classList.contains('project-card')) {
           const imageWrap = element.querySelector('.project-image-wrap')
-          const image = element.querySelector('.project-image-wrap img')
+          // Keep scroll scaling separate from the image's CSS hover transition.
+          const image = element.querySelector('.project-image-reveal')
           const info = element.querySelector('.project-info')
           gsap.set(imageWrap, { clipPath: 'inset(0 0 100% 0)' })
           gsap.set(image, { scale: 1.12 })
@@ -812,18 +813,20 @@ export default function App() {
               {orderedExperience.map(({ item, sourceIndex }, index) => {
                 const isEducation = [4, 3, 2].includes(sourceIndex)
                 return (
-                  <article className="timeline-item" key={`${item.years}-${item.role}`} data-reveal>
-                    <div className="timeline-index">{String(index + 1).padStart(2, '0')}</div>
-                    <div className="timeline-content">
-                      <div className="timeline-meta">
-                        <span>{isEducation ? (locale === 'en' ? 'Education' : '教育') : (locale === 'en' ? 'Work' : '工作')}</span>
-                        <time>{item.years}</time>
+                  <div className="timeline-reveal" key={`${item.years}-${item.role}`} data-reveal>
+                    <article className="timeline-item">
+                      <div className="timeline-index">{String(index + 1).padStart(2, '0')}</div>
+                      <div className="timeline-content">
+                        <div className="timeline-meta">
+                          <span>{isEducation ? (locale === 'en' ? 'Education' : '教育') : (locale === 'en' ? 'Work' : '工作')}</span>
+                          <time>{item.years}</time>
+                        </div>
+                        <h3>{item.role}</h3>
+                        <h4>{item.org}</h4>
+                        <p>{item.detail}</p>
                       </div>
-                      <h3>{item.role}</h3>
-                      <h4>{item.org}</h4>
-                      <p>{item.detail}</p>
-                    </div>
-                  </article>
+                    </article>
+                  </div>
                 )
               })}
             </div>
@@ -846,7 +849,9 @@ export default function App() {
                 >
                   <button className="project-hit" onClick={() => openProject(project)} aria-label={`${t.openCase}: ${project.title}`} />
                   <div className="project-image-wrap">
-                    <img src={project.image} alt={project.alt} width="1672" height="941" loading="lazy" decoding="async" />
+                    <div className="project-image-reveal">
+                      <img src={project.image} alt={project.alt} width="1672" height="941" loading="lazy" decoding="async" />
+                    </div>
                     <span className="project-follow">{locale === 'en' ? 'View' : '查看'} <Arrow /></span>
                   </div>
                   <div className="project-info">
