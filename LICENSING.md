@@ -32,7 +32,7 @@ copied into a generated build.
 
 In particular:
 
-- `src/content.ts`: types, data structures, and implementation are MIT; original
+- `src/content.ts` and `src/portfolio-meta.json`: types, data structures, and implementation are MIT; original
   biographies, experience descriptions, project descriptions, image descriptions,
   and other portfolio prose are reserved.
 - `src/App.tsx`: component logic is MIT; embedded original portfolio copy and
@@ -59,7 +59,7 @@ MIT License does not change them.
   可依许可证使用、修改、分发及商用，并保留版权及许可声明。
 - **作品图片 / 简历 / 原创文字：All Rights Reserved（保留所有权利）。**
   图片、简历、个人品牌图形及原创作品集文案不包含在 MIT 授权范围内。
-  即使文字嵌在 `src/content.ts`、`src/App.tsx`、`scripts/postbuild.mjs`、
+  即使文字嵌在 `src/content.ts`、`src/portfolio-meta.json`、`src/App.tsx`、`scripts/postbuild.mjs`、
   `index.html` 或生成的页面中，也适用 [内容版权声明](CONTENT_LICENSE.md)。
 - **第三方材料：遵循各自条款。** 本仓库不重新授权依赖、第三方图片或标志，
   也不改变链接到的其他项目的许可证。

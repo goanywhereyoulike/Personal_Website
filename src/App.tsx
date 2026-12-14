@@ -1,6 +1,6 @@
 // Implementation: MIT. Original portfolio copy and branding: All Rights Reserved.
 // See ../LICENSING.md and ../CONTENT_LICENSE.md.
-import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { content, type Locale, type Project } from './content'
@@ -22,31 +22,18 @@ const SOCIAL_LINKS = [
   { id: 'bilibili', label: 'Bilibili', href: 'https://space.bilibili.com/2636825', mark: 'BILI' },
   { id: 'linkedin', label: 'LinkedIn', href: 'https://www.linkedin.com/in/zhen-fang/', mark: 'in' },
 ] as const
-const EXPERIENCE_ORDER = [4, 3, 1, 2, 0]
-const HOME_META = {
-  en: {
-    title: 'Zhen Fang — Technical Artist',
-    description: 'Technical artist portfolio focused on real-time rendering, VFX, simulation, engine development, and production tools.',
-    imageAlt: 'Zhen Fang — Technical Artist portfolio preview',
-  },
-  'zh-CN': {
-    title: '方震 — 技术美术作品集',
-    description: '方震的技术美术作品集，聚焦实时渲染、视觉特效、模拟、引擎开发与制作工具。',
-    imageAlt: '方震技术美术作品集分享预览',
-  },
-} as const
 const CAPABILITIES = {
   en: [
-    { title: 'Programming', body: 'C++, C#', image: '/assets/capabilities/skill-programming-v2.webp', alt: 'Minimal abstract programming pipeline' },
-    { title: 'Tools', body: 'Git, Maya, Photoshop, ComfyUI', image: '/assets/capabilities/skill-tools-v2.webp', alt: 'Minimal abstract technical art toolchain' },
-    { title: 'Graphics & Engines', body: 'Unity, Unreal Engine, HLSL, Shader Graph, VFX Graph, Niagara', image: '/assets/capabilities/skill-graphics-v2.webp', alt: 'Minimal abstract real-time graphics surface' },
-    { title: 'Languages', body: 'Mandarin (Native), English (Fluent)', image: '/assets/capabilities/skill-languages-v2.webp', alt: 'Minimal abstract communication waveforms' },
+    { id: 'programming', title: 'Programming', body: 'C++, C#', image: '/assets/capabilities/skill-programming-v2.webp', alt: 'Minimal abstract programming pipeline' },
+    { id: 'tools', title: 'Tools', body: 'Git, Maya, Photoshop, ComfyUI', image: '/assets/capabilities/skill-tools-v2.webp', alt: 'Minimal abstract technical art toolchain' },
+    { id: 'graphics', title: 'Graphics & Engines', body: 'Unity, Unreal Engine, HLSL, Shader Graph, VFX Graph, Niagara', image: '/assets/capabilities/skill-graphics-v2.webp', alt: 'Minimal abstract real-time graphics surface' },
+    { id: 'languages', title: 'Languages', body: 'Mandarin (Native), English (Fluent)', image: '/assets/capabilities/skill-languages-v2.webp', alt: 'Minimal abstract communication waveforms' },
   ],
   'zh-CN': [
-    { title: '编程开发', body: 'C++、C#', image: '/assets/capabilities/skill-programming-v2.webp', alt: '极简抽象的程序开发流程示意图' },
-    { title: '工具软件', body: 'Git、Maya、Photoshop、ComfyUI', image: '/assets/capabilities/skill-tools-v2.webp', alt: '极简抽象的技术美术工具链示意图' },
-    { title: '图形与引擎', body: 'Unity、Unreal Engine、HLSL、Shader Graph、VFX Graph、Niagara', image: '/assets/capabilities/skill-graphics-v2.webp', alt: '极简抽象的实时图形曲面示意图' },
-    { title: '语言能力', body: '普通话（母语）、英语（流利）', image: '/assets/capabilities/skill-languages-v2.webp', alt: '极简抽象的双语沟通波形示意图' },
+    { id: 'programming', title: '编程开发', body: 'C++、C#', image: '/assets/capabilities/skill-programming-v2.webp', alt: '极简抽象的程序开发流程示意图' },
+    { id: 'tools', title: '工具软件', body: 'Git、Maya、Photoshop、ComfyUI', image: '/assets/capabilities/skill-tools-v2.webp', alt: '极简抽象的技术美术工具链示意图' },
+    { id: 'graphics', title: '图形与引擎', body: 'Unity、Unreal Engine、HLSL、Shader Graph、VFX Graph、Niagara', image: '/assets/capabilities/skill-graphics-v2.webp', alt: '极简抽象的实时图形曲面示意图' },
+    { id: 'languages', title: '语言能力', body: '普通话（母语）、英语（流利）', image: '/assets/capabilities/skill-languages-v2.webp', alt: '极简抽象的双语沟通波形示意图' },
   ],
 } as const
 
@@ -99,6 +86,18 @@ function setLink(rel: string, href: string, hreflang?: string) {
   element.href = href
 }
 
+const prefetchedDocuments = new Set<string>()
+function prefetchDocument(href: string) {
+  if (prefetchedDocuments.has(href)) return
+  prefetchedDocuments.add(href)
+  const link = document.createElement('link')
+  link.rel = 'prefetch'
+  link.as = 'document'
+  link.type = 'application/pdf'
+  link.href = href
+  document.head.appendChild(link)
+}
+
 function Arrow() {
   return <span className="arrow" aria-hidden="true">↗</span>
 }
@@ -107,6 +106,7 @@ type ProjectPointerState = { frame: number; clientX: number; clientY: number }
 const projectPointerStates = new WeakMap<HTMLElement, ProjectPointerState>()
 
 function setPointerPosition(event: ReactPointerEvent<HTMLElement>) {
+  if (event.pointerType !== 'mouse') return
   const element = event.currentTarget
   const state = projectPointerStates.get(element) ?? { frame: 0, clientX: 0, clientY: 0 }
   state.clientX = event.clientX
@@ -139,6 +139,11 @@ function resetPointer(event: ReactPointerEvent<HTMLElement>) {
 
 export default function App() {
   const rootRef = useRef<HTMLDivElement | null>(null)
+  const progressBarRef = useRef<HTMLSpanElement | null>(null)
+  const dialogRef = useRef<HTMLDivElement | null>(null)
+  const lastFocusedRef = useRef<HTMLElement | null>(null)
+  const wasDialogOpenRef = useRef(false)
+  const copyTimerRef = useRef<number>(0)
   const [locale, setLocale] = useState<Locale>(initialLocale)
   const [selectedSlug, setSelectedSlug] = useState<string | null>(projectFromPath)
   const [copied, setCopied] = useState(false)
@@ -146,6 +151,7 @@ export default function App() {
   const [waveActive, setWaveActive] = useState(false)
   const t = content[locale]
   const selectedProject = t.projects.find(item => item.slug === selectedSlug)
+  const hasOpenProject = Boolean(selectedProject)
 
   useLayoutEffect(() => {
     document.documentElement.lang = locale
@@ -172,7 +178,7 @@ export default function App() {
     const headerParts = root.querySelectorAll<HTMLElement>('.brand, .pill-nav, .header-actions, .progress-track')
     const heroFinalLetterSpacing = heroTitle ? window.getComputedStyle(heroTitle).letterSpacing : 'normal'
 
-    if (selectedSlug) {
+    if (hasOpenProject) {
       if (opening) gsap.set(opening, { display: 'none' })
       return
     }
@@ -250,12 +256,12 @@ export default function App() {
 
   useEffect(() => {
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (selectedSlug || reducedMotion) {
+    if (hasOpenProject || reducedMotion) {
       setWaveActive(false)
       return
     }
     if (!document.body.classList.contains('opening-active')) setWaveActive(true)
-  }, [selectedSlug])
+  }, [hasOpenProject])
 
   useLayoutEffect(() => {
     const root = rootRef.current
@@ -434,12 +440,19 @@ export default function App() {
       window.removeEventListener('load', refresh)
       context.revert()
     }
+  }, [])
+
+  useEffect(() => {
+    const frame = window.requestAnimationFrame(() => ScrollTrigger.refresh())
+    return () => window.cancelAnimationFrame(frame)
   }, [locale])
 
   useLayoutEffect(() => {
     const root = rootRef.current
     const caseStudy = root?.querySelector<HTMLElement>('.case-study')
-    if (!root || !caseStudy || !selectedSlug) return
+    if (!root || !caseStudy || !hasOpenProject) return
+
+    caseStudy.scrollTop = 0
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const caseReveals = gsap.utils.toArray<HTMLElement>('.case-meta, .case-actions, .case-summary, .case-body section', caseStudy)
@@ -552,10 +565,10 @@ export default function App() {
       window.cancelAnimationFrame(refreshFrame)
       context.revert()
     }
-  }, [selectedSlug, locale])
+  }, [hasOpenProject, selectedSlug, locale])
 
   useEffect(() => {
-    const homeMeta = HOME_META[locale]
+    const homeMeta = content[locale].home
     const title = selectedProject ? `${selectedProject.title} — ${locale === 'en' ? 'Zhen Fang' : '方震'}` : homeMeta.title
     const description = selectedProject?.summary ?? homeMeta.description
     const routeSuffix = selectedProject ? `/projects/${selectedProject.slug}` : ''
@@ -592,92 +605,153 @@ export default function App() {
   }, [locale, selectedProject])
 
   useEffect(() => {
-    let frame = 0
-    const updateProgress = () => {
-      frame = 0
-      const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight)
-      document.documentElement.style.setProperty('--page-progress', `${Math.min(1, window.scrollY / max) * 100}%`)
-    }
-    const requestProgressUpdate = () => {
-      if (!frame) frame = window.requestAnimationFrame(updateProgress)
-    }
-    updateProgress()
-    window.addEventListener('scroll', requestProgressUpdate, { passive: true })
-    window.addEventListener('resize', requestProgressUpdate, { passive: true })
-    return () => {
-      if (frame) window.cancelAnimationFrame(frame)
-      window.removeEventListener('scroll', requestProgressUpdate)
-      window.removeEventListener('resize', requestProgressUpdate)
-    }
-  }, [])
+    const html = document.documentElement
+    const sectionIds = ['experience', 'projects', 'capabilities', 'contact'] as const
+    type SectionRange = { id: string; top: number; bottom: number }
 
-  useEffect(() => {
-    const root = document.documentElement
+    let sectionRanges: SectionRange[] = []
+    let maxScroll = 1
+    let viewportHeight = window.innerHeight
+    let scrollFrame = 0
     let idleTimer = 0
-    let frame = 0
+    let isScrollbarIdle = false
 
-    const applyScrollbarActivity = () => {
-      frame = 0
-      root.classList.remove('scrollbar-idle')
+    const scheduleScrollbarIdle = () => {
+      if (isScrollbarIdle) {
+        isScrollbarIdle = false
+        html.classList.remove('scrollbar-idle')
+      }
       window.clearTimeout(idleTimer)
-      idleTimer = window.setTimeout(() => root.classList.add('scrollbar-idle'), 5000)
-    }
-    const showScrollbar = () => {
-      if (!frame) frame = window.requestAnimationFrame(applyScrollbarActivity)
+      idleTimer = window.setTimeout(() => {
+        isScrollbarIdle = true
+        html.classList.add('scrollbar-idle')
+      }, 5000)
     }
 
-    showScrollbar()
-    window.addEventListener('scroll', showScrollbar, { passive: true })
-    document.addEventListener('scroll', showScrollbar, { capture: true, passive: true })
+    const updateScrollState = () => {
+      scrollFrame = 0
+      const scrollY = window.scrollY
+      const progress = Math.min(1, Math.max(0, scrollY / maxScroll))
+      if (progressBarRef.current) {
+        progressBarRef.current.style.transform = `scaleX(${progress})`
+      }
 
-    return () => {
-      if (frame) window.cancelAnimationFrame(frame)
-      window.clearTimeout(idleTimer)
-      window.removeEventListener('scroll', showScrollbar)
-      document.removeEventListener('scroll', showScrollbar, true)
-      root.classList.remove('scrollbar-idle')
-    }
-  }, [])
-
-  useEffect(() => {
-    const sectionIds = ['experience', 'projects', 'capabilities', 'contact']
-    let frame = 0
-    const updateActiveSection = () => {
-      frame = 0
-      const marker = window.innerHeight * 0.38
-      const active = sectionIds.find(id => {
-        const section = document.getElementById(id)
-        if (!section) return false
-        const rect = section.getBoundingClientRect()
-        return rect.top <= marker && rect.bottom > marker
-      }) ?? ''
+      const marker = scrollY + viewportHeight * 0.38
+      let active = ''
+      for (const range of sectionRanges) {
+        if (range.top <= marker && range.bottom > marker) {
+          active = range.id
+          break
+        }
+      }
       setActiveSection(previous => previous === active ? previous : active)
+      scheduleScrollbarIdle()
     }
-    const requestUpdate = () => {
-      if (!frame) frame = window.requestAnimationFrame(updateActiveSection)
+
+    const measure = () => {
+      viewportHeight = window.innerHeight
+      maxScroll = Math.max(1, html.scrollHeight - viewportHeight)
+      const scrollY = window.scrollY
+      sectionRanges = sectionIds.flatMap(id => {
+        const section = document.getElementById(id)
+        if (!section) return []
+        const rect = section.getBoundingClientRect()
+        return [{ id, top: rect.top + scrollY, bottom: rect.bottom + scrollY }]
+      })
+      updateScrollState()
     }
-    updateActiveSection()
-    window.addEventListener('scroll', requestUpdate, { passive: true })
-    window.addEventListener('resize', requestUpdate, { passive: true })
+
+    const requestScrollUpdate = () => {
+      if (!scrollFrame) scrollFrame = window.requestAnimationFrame(updateScrollState)
+    }
+
+    const onCaptureScroll = (event: Event) => {
+      if (event.target === document || event.target === html || event.target === document.body) {
+        requestScrollUpdate()
+      } else {
+        scheduleScrollbarIdle()
+      }
+    }
+
+    measure()
+    const resizeObserver = new ResizeObserver(measure)
+    if (rootRef.current) resizeObserver.observe(rootRef.current)
+    document.addEventListener('scroll', onCaptureScroll, { capture: true, passive: true })
+    window.addEventListener('resize', measure, { passive: true })
+    document.fonts?.ready.then(measure).catch(() => undefined)
+
     return () => {
-      if (frame) window.cancelAnimationFrame(frame)
-      window.removeEventListener('scroll', requestUpdate)
-      window.removeEventListener('resize', requestUpdate)
+      if (scrollFrame) window.cancelAnimationFrame(scrollFrame)
+      window.clearTimeout(idleTimer)
+      resizeObserver.disconnect()
+      document.removeEventListener('scroll', onCaptureScroll, true)
+      window.removeEventListener('resize', measure)
+      html.classList.remove('scrollbar-idle')
     }
   }, [])
 
   useEffect(() => {
-    const onPop = () => setSelectedSlug(projectFromPath())
-    const onKey = (event: KeyboardEvent) => event.key === 'Escape' && selectedSlug && closeProject()
+    const onPop = () => {
+      const nextLocale = localeFromPath()
+      if (nextLocale) setLocale(previous => previous === nextLocale ? previous : nextLocale)
+      setSelectedSlug(projectFromPath())
+    }
+    const onKey = (event: KeyboardEvent) => {
+      if (!hasOpenProject) return
+      if (event.key === 'Escape') {
+        closeProject()
+        return
+      }
+      if (event.key === 'Tab' && dialogRef.current) {
+        const focusable = Array.from(
+          dialogRef.current.querySelectorAll<HTMLElement>(
+            'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+          ),
+        )
+        if (!focusable.length) {
+          event.preventDefault()
+          return
+        }
+        const first = focusable[0]
+        const last = focusable[focusable.length - 1]
+        const active = document.activeElement
+        if (event.shiftKey) {
+          if (active === first || !dialogRef.current.contains(active)) {
+            event.preventDefault()
+            last.focus()
+          }
+        } else if (active === last || !dialogRef.current.contains(active)) {
+          event.preventDefault()
+          first.focus()
+        }
+      }
+    }
     window.addEventListener('popstate', onPop)
     window.addEventListener('keydown', onKey)
-    document.body.classList.toggle('dialog-open', Boolean(selectedSlug))
+    document.body.classList.toggle('dialog-open', hasOpenProject)
     return () => {
       window.removeEventListener('popstate', onPop)
       window.removeEventListener('keydown', onKey)
       document.body.classList.remove('dialog-open')
     }
-  }, [selectedSlug])
+  }, [hasOpenProject, locale])
+
+  useEffect(() => {
+    if (wasDialogOpenRef.current && !hasOpenProject) {
+      const previousFocus = lastFocusedRef.current
+      lastFocusedRef.current = null
+      if (previousFocus) {
+        const frame = window.requestAnimationFrame(() => {
+          if (previousFocus.isConnected) previousFocus.focus({ preventScroll: true })
+        })
+        wasDialogOpenRef.current = hasOpenProject
+        return () => window.cancelAnimationFrame(frame)
+      }
+    }
+    wasDialogOpenRef.current = hasOpenProject
+  }, [hasOpenProject])
+
+  useEffect(() => () => window.clearTimeout(copyTimerRef.current), [])
 
   const switchLocale = () => {
     const next: Locale = locale === 'en' ? 'zh-CN' : 'en'
@@ -692,6 +766,7 @@ export default function App() {
   }
 
   const openProject = (project: Project) => {
+    lastFocusedRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
     window.history.pushState({}, '', `/${locale}/projects/${project.slug}`)
     setSelectedSlug(project.slug)
   }
@@ -702,22 +777,46 @@ export default function App() {
   }
 
   const copyEmail = async () => {
-    await navigator.clipboard.writeText(EMAIL)
+    let ok = false
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(EMAIL)
+        ok = true
+      }
+    } catch {
+      ok = false
+    }
+    if (!ok) {
+      try {
+        const helper = document.createElement('textarea')
+        helper.value = EMAIL
+        helper.setAttribute('readonly', '')
+        helper.style.position = 'fixed'
+        helper.style.opacity = '0'
+        document.body.appendChild(helper)
+        helper.select()
+        ok = document.execCommand('copy')
+        helper.remove()
+      } catch {
+        ok = false
+      }
+    }
+    if (!ok) return
     setCopied(true)
-    window.setTimeout(() => setCopied(false), 1800)
+    window.clearTimeout(copyTimerRef.current)
+    copyTimerRef.current = window.setTimeout(() => setCopied(false), 1800)
   }
 
-  const orderedExperience = EXPERIENCE_ORDER.map(index => ({ item: t.experience[index], sourceIndex: index }))
-  const navItems = [
+  const navItems = useMemo(() => [
     { id: 'experience', label: locale === 'en' ? 'Experience' : '经历' },
     { id: 'projects', label: locale === 'en' ? 'Projects' : '项目' },
     { id: 'capabilities', label: locale === 'en' ? 'Skills' : '技能' },
     { id: 'contact', label: locale === 'en' ? 'Contact' : '联系' },
-  ]
+  ], [locale])
 
   return (
     <div className="portfolio-root" ref={rootRef}>
-      <a className="skip-link" href="#main">{locale === 'en' ? 'Skip to content' : '跳至主要内容'}</a>
+      <a className="skip-link" href="#main" aria-hidden={hasOpenProject || undefined} inert={hasOpenProject}>{locale === 'en' ? 'Skip to content' : '跳至主要内容'}</a>
 
       <div className="opening-sequence" aria-hidden="true">
         <div className="opening-panel opening-panel-top" />
@@ -772,7 +871,7 @@ export default function App() {
         <div className="site-wave-scrim" />
       </div>
 
-      <header className="topbar">
+      <header className="topbar" aria-hidden={hasOpenProject || undefined} inert={hasOpenProject}>
         <a className="brand intro intro-scale" href={`/${locale}#top`} aria-label={locale === 'en' ? 'Zhen Fang — home' : '方震 — 首页'}>
           <span>FZ</span><small>{locale === 'en' ? 'Technical Artist' : '技术美术'}</small>
         </a>
@@ -782,14 +881,14 @@ export default function App() {
           ariaLabel={locale === 'en' ? 'Primary navigation' : '主导航'}
         />
         <div className="header-actions">
-          <button className="language-switch intro intro-soft" onClick={switchLocale} aria-label={locale === 'en' ? 'Switch to Chinese' : '切换为英文'}>
+          <button type="button" className="language-switch intro intro-soft" onClick={switchLocale} aria-label={locale === 'en' ? 'Switch to Chinese' : '切换为英文'}>
             {locale === 'en' ? '中文' : 'EN'}
           </button>
         </div>
-        <div className="progress-track" aria-hidden="true"><span /></div>
+        <div className="progress-track" aria-hidden="true"><span ref={progressBarRef} /></div>
       </header>
 
-      <main id="main">
+      <main id="main" aria-hidden={hasOpenProject || undefined} inert={hasOpenProject}>
         <section className="hero" id="top">
           <div className="shell hero-inner">
             <div className="hero-copy">
@@ -812,10 +911,10 @@ export default function App() {
               <h2>{locale === 'en' ? <>From materials engineering<br />to technical art</> : <>从材料工程<br />到技术美术</>}</h2>
             </header>
             <div className="timeline">
-              {orderedExperience.map(({ item, sourceIndex }, index) => {
-                const isEducation = [4, 3, 2].includes(sourceIndex)
+              {t.experience.map((item, index) => {
+                const isEducation = item.kind === 'education'
                 return (
-                  <div className="timeline-reveal" key={`${item.years}-${item.role}`} data-reveal>
+                  <div className="timeline-reveal" key={item.id} data-reveal>
                     <article className="timeline-item">
                       <div className="timeline-index">{String(index + 1).padStart(2, '0')}</div>
                       <div className="timeline-content">
@@ -846,10 +945,11 @@ export default function App() {
                   className={`project-card project-card-${index + 1}`}
                   key={project.slug}
                   data-reveal
+                  onPointerEnter={setPointerPosition}
                   onPointerMove={setPointerPosition}
                   onPointerLeave={resetPointer}
                 >
-                  <button className="project-hit" onClick={() => openProject(project)} aria-label={`${t.openCase}: ${project.title}`} />
+                  <button type="button" className="project-hit" onClick={() => openProject(project)} aria-label={`${t.openCase}: ${project.title}`} />
                   <div className="project-image-wrap">
                     <div className="project-image-reveal">
                       <img src={project.image} alt={project.alt} width="1672" height="941" loading="lazy" decoding="async" />
@@ -890,11 +990,28 @@ export default function App() {
             </div>
             <div className="contact-actions">
               <div className="contact-resources">
-                <button onClick={copyEmail}>{copied ? t.contact.copied : t.contact.copy} <Arrow /></button>
+                <button type="button" onClick={copyEmail}>{copied ? t.contact.copied : t.contact.copy} <Arrow /></button>
+                <span className="sr-only" role="status" aria-live="polite">{copied ? t.contact.copied : ''}</span>
                 {locale !== 'en' && (
-                  <a href="/resume/Fang-Zhen-CV-CN.pdf" target="_blank" rel="noreferrer">{t.contact.resumeZh} <Arrow /></a>
+                  <a
+                    href="/resume/Fang-Zhen-CV-CN.pdf"
+                    target="_blank"
+                    rel="noreferrer"
+                    onPointerEnter={() => prefetchDocument('/resume/Fang-Zhen-CV-CN.pdf')}
+                    onFocus={() => prefetchDocument('/resume/Fang-Zhen-CV-CN.pdf')}
+                  >
+                    {t.contact.resumeZh} <Arrow />
+                  </a>
                 )}
-                <a href="/resume/Zhen-Fang-CV.pdf" target="_blank" rel="noreferrer">{t.contact.resumeEn} <Arrow /></a>
+                <a
+                  href="/resume/Zhen-Fang-CV.pdf"
+                  target="_blank"
+                  rel="noreferrer"
+                  onPointerEnter={() => prefetchDocument('/resume/Zhen-Fang-CV.pdf')}
+                  onFocus={() => prefetchDocument('/resume/Zhen-Fang-CV.pdf')}
+                >
+                  {t.contact.resumeEn} <Arrow />
+                </a>
               </div>
               <nav className="social-links" aria-label={locale === 'en' ? 'Social profiles' : '社交主页'}>
                 {SOCIAL_LINKS.map(link => (
@@ -933,8 +1050,8 @@ export default function App() {
       </main>
 
       {selectedProject && (
-        <div className="case-study" role="dialog" aria-modal="true" aria-labelledby="case-title">
-          <button className="case-close" onClick={closeProject} autoFocus><span>{locale === 'en' ? 'Close' : '关闭'}</span> ×</button>
+        <div className="case-study" ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="case-title">
+          <button type="button" className="case-close" onClick={closeProject} autoFocus><span>{locale === 'en' ? 'Close' : '关闭'}</span> ×</button>
           <div className="case-hero">
             <img src={selectedProject.image} alt={selectedProject.alt} width="1672" height="941" loading="eager" decoding="async" fetchPriority="high" />
             <div className="case-hero-copy">

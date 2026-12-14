@@ -14,13 +14,9 @@ transitive dependencies.
 | --- | --- | --- |
 | `react` | 19.2.8 | MIT |
 | `react-dom` | 19.2.8 | MIT |
-| `three` | 0.185.1 | MIT |
-| `@react-three/fiber` | 9.7.0 | MIT |
-| `@react-three/postprocessing` | 3.0.5 | MIT |
 | `@vitejs/plugin-react` | 6.1.0 | MIT |
 | `vite` | 8.2.2 | MIT |
 | `ogl` | 1.0.11 | Unlicense |
-| `postprocessing` | 6.39.4 | Zlib |
 | `gsap` (including ScrollTrigger) | 3.15.0 | [GSAP Standard License](https://gsap.com/standard-license/) |
 
 Development tools, type definitions, and transitive dependencies also retain

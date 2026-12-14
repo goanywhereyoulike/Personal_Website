@@ -15,9 +15,8 @@ The site is built as a client-rendered React application with a custom WebGL wav
 
 - React 19 and TypeScript
 - Vite
-- Three.js and React Three Fiber
 - GSAP and ScrollTrigger
-- OGL and post-processing effects
+- OGL (custom WebGL2 shaders)
 
 ## Requirements
 

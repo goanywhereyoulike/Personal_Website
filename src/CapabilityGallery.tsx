@@ -6,6 +6,7 @@ import './CapabilityGallery.css'
 gsap.registerPlugin(ScrollTrigger)
 
 export type CapabilityGalleryItem = {
+  id: string
   title: string
   body: string
   image: string
@@ -124,38 +125,51 @@ export default function CapabilityGallery({ items, ariaLabel }: CapabilityGaller
       fallbackObserver?.disconnect()
       context.revert()
     }
-  }, [items])
+  }, [items.length])
 
   useEffect(() => {
-    timelineRef.current?.kill()
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const timeline = gsap.timeline()
+    const mediaQuery = window.matchMedia('(max-width: 760px)')
+    const applyLayout = (immediate = false) => {
+      timelineRef.current?.kill()
+      const reduced = immediate || window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      const stacked = mediaQuery.matches
+      const timeline = gsap.timeline()
 
-    panelRefs.current.forEach((panel, index) => {
-      if (!panel) return
-      const expanded = index === active
-      timeline.to(panel, {
-        flexGrow: expanded ? 3.25 : 1,
-        duration: reduced ? 0 : 0.65,
-        ease: 'power3.out',
-        overwrite: 'auto',
-      }, 0)
+      panelRefs.current.forEach((panel, index) => {
+        if (!panel) return
+        const expanded = index === active
+        if (!stacked) {
+          timeline.to(panel, {
+            flexGrow: expanded ? 3.25 : 1,
+            duration: reduced ? 0 : 0.65,
+            ease: 'power3.out',
+            overwrite: 'auto',
+          }, 0)
+        }
 
-      const media = mediaRefs.current[index]
-      if (media) {
-        timeline.to(media, {
-          scale: expanded ? 1 : 1.055,
-          xPercent: expanded ? 0 : index < active ? -2.5 : 2.5,
-          duration: reduced ? 0 : 0.75,
-          ease: 'power3.out',
-          overwrite: 'auto',
-        }, 0)
-      }
-    })
+        const media = mediaRefs.current[index]
+        if (media) {
+          timeline.to(media, {
+            scale: expanded ? 1 : 1.055,
+            xPercent: stacked || expanded ? 0 : index < active ? -2.5 : 2.5,
+            duration: reduced ? 0 : 0.75,
+            ease: 'power3.out',
+            overwrite: 'auto',
+          }, 0)
+        }
+      })
 
-    timelineRef.current = timeline
-    return () => { timeline.kill() }
-  }, [active, items])
+      timelineRef.current = timeline
+    }
+
+    const onBreakpointChange = () => applyLayout(true)
+    applyLayout(false)
+    mediaQuery.addEventListener('change', onBreakpointChange)
+    return () => {
+      mediaQuery.removeEventListener('change', onBreakpointChange)
+      timelineRef.current?.kill()
+    }
+  }, [active, items.length])
 
   useEffect(() => {
     if (active > items.length - 1) setActive(Math.max(0, items.length - 1))
@@ -207,7 +221,7 @@ export default function CapabilityGallery({ items, ariaLabel }: CapabilityGaller
         return (
           <article
             className={`capability-panel${expanded ? ' is-active' : ''}${loadedImages.has(item.image) ? ' is-image-loaded' : ''}`}
-            key={item.title}
+            key={item.id}
             role="listitem"
             tabIndex={0}
             aria-current={expanded ? 'true' : undefined}
@@ -223,9 +237,8 @@ export default function CapabilityGallery({ items, ariaLabel }: CapabilityGaller
               alt={item.alt}
               width="1672"
               height="941"
-              loading="eager"
+              loading="lazy"
               decoding="async"
-              fetchPriority="high"
               draggable="false"
               onLoad={() => markImageLoaded(item.image)}
             />
